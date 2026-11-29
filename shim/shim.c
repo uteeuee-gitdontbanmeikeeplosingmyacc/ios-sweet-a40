@@ -380,7 +380,7 @@ void shim_main(uint64_t dtb)
 	con_str("SHIM", "sweet milestone 4: xnu loader");
 	con_skip();
 	const char *why = loader_boot(dtb);
-	con_str("LOADER", why);
+	con_str("LOADER", why); for (;;) __asm__ volatile("wfe");
 	con_skip();
 
 	/* No payload: probe the internal UFS while the MMU is still off. */
