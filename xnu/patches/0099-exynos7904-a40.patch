@@ -70,7 +70,7 @@ diff --git a/osfmk/arm64/sleh.c b/osfmk/arm64/sleh.c
  	 * TrustZone owns GIC Group 0, so the timer and IPIs that other
  	 * ARM64 targets take as FIQs arrive here as Group 1 IRQs.
  	 */
--	uint64_t iar = __builtin_arm_rsr64(ICC_IAR1_EL1);
+-	uint64_t iar = __builtin_arm_rsr64("ICC_IAR1_EL1");
 +	uint32_t iar = *(volatile uint32_t *)(sweet_gicc_va + 0x0C);
  	uint32_t intid = (uint32_t)(iar & 0xFFFFFF);
  
@@ -79,12 +79,12 @@ diff --git a/osfmk/arm64/sleh.c b/osfmk/arm64/sleh.c
  		INTERRUPT_MASKED_DEBUG_START(rtclock_intr, DBG_INTR_TYPE_TIMER);
  		rtclock_intr(TRUE);
  		INTERRUPT_MASKED_DEBUG_END();
--		__builtin_arm_wsr64(ICC_EOIR1_EL1, iar);
+-		__builtin_arm_wsr64("ICC_EOIR1_EL1", iar);
 +		*(volatile uint32_t *)(sweet_gicc_va + 0x10) = iar;
  	} else if (intid < 16) {
  		sleh_interrupt_handler_prologue(state, DBG_INTR_TYPE_IPI);
  		/* Ack before handling so an IPI raised meanwhile is not lost */
--		__builtin_arm_wsr64(ICC_EOIR1_EL1, iar);
+-		__builtin_arm_wsr64("ICC_EOIR1_EL1", iar);
 +		*(volatile uint32_t *)(sweet_gicc_va + 0x10) = iar;
  		__builtin_arm_isb(ISB_SY);
  		cpu_signal_handler();
@@ -93,7 +93,7 @@ diff --git a/osfmk/arm64/sleh.c b/osfmk/arm64/sleh.c
  			    cdp->interrupt_nub,
  			    intid);
  		}
--		__builtin_arm_wsr64(ICC_EOIR1_EL1, iar);
+-		__builtin_arm_wsr64("ICC_EOIR1_EL1", iar);
 +		*(volatile uint32_t *)(sweet_gicc_va + 0x10) = iar;
  	}
  	__builtin_arm_isb(ISB_SY);
@@ -137,7 +137,7 @@ diff --git a/iokit/Kernel/arm/SweetCPU.cpp b/iokit/Kernel/arm/SweetCPU.cpp
 +vm_offset_t sweet_gicc_va = 0;
  
  class SweetCPU : public IOCPU {
- @@ -131,17 +133,9 @@ SweetCPU::signalCPU(IOCPU *target)
+@@ -131,17 +133,9 @@ SweetCPU::signalCPU(IOCPU *target)
  	if (target != this || cpu_number() != (int)getCPUNumber()) {
  		panic("SWEET CPU: secondary CPU signalling is not implemented");
  	}
