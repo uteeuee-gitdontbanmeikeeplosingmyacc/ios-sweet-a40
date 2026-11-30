@@ -101,7 +101,7 @@ diff --git a/osfmk/arm64/sleh.c b/osfmk/arm64/sleh.c
 diff --git a/pexpert/arm/pe_fiq.c b/pexpert/arm/pe_fiq.c
 --- a/pexpert/arm/pe_fiq.c
 +++ b/pexpert/arm/pe_fiq.c
-@@ -188,6 +188,26 @@ void
+@@ -188,4 +188,24 @@ void
  pe_init_fiq()
  {
  	pe_arm_init_interrupts(NULL);
@@ -117,7 +117,7 @@ diff --git a/pexpert/arm/pe_fiq.c b/pexpert/arm/pe_fiq.c
 +	for (unsigned int i = 0; i < 32; i += 4) {
 +		*(volatile uint32_t *)(sweet_gicd_va + 0x400 + i) = 0xA0A0A0A0U;
 +	}
-+	*(volatile uint32_t *)(sweet_gicd_va + 0x100) = (1U << SWEET_VTIMER_INTID) | (1U << SWDET_IPI_SGI);
++	*(volatile uint32_t *)(sweet_gicd_va + 0x100) = (1U << SWEET_VTIMER_INTID) | (1U << SWEET_IPI_SGI);
 +	*(volatile uint32_t *)(sweet_gicd_va + 0x000) = 1U;
 +	*(volatile uint32_t *)(sweet_gicc_va + 0x004) = 0xF0U;
 +	*(volatile uint32_t *)(sweet_gicc_va + 0x008) = 0U;
